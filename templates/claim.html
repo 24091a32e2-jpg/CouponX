@@ -1,21 +1,53 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Claim Coupon - CouponX</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 
-    <link rel="stylesheet"
-    href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .claim-card {
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .claim-card button {
+            background: #5b4bff;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .coupon-code {
+            padding: 15px;
+            background: #f1efff;
+            border: 1px dashed #5b4bff;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .message {
+            padding: 12px;
+            margin: 10px;
+            background: #eee;
+            border-radius: 7px;
+        }
+    </style>
 </head>
 
 <body>
 
     <nav class="navbar">
-
         <div class="logo">CouponX</div>
 
         <div class="nav-links">
@@ -23,33 +55,76 @@
             <a href="/dashboard">My Profile</a>
             <a href="/logout">Logout</a>
         </div>
-
     </nav>
 
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
 
-    <section class="profile-section">
+    <div class="claim-card">
 
-        <div class="profile-card">
+        <h1>{{ coupon.title }}</h1>
 
-            <h1>Claim Your Coupon</h1>
+        <h3>{{ coupon.brand }}</h3>
 
-            <h2>{{ coupon_name }}</h2>
+        <p>{{ coupon.description }}</p>
 
-            <p>You are logged in successfully!</p>
+        <p><strong>Category:</strong> {{ coupon.category }}</p>
 
-            <p>Actual coupon redemption will be available soon.</p>
+        <p><strong>Expires:</strong> {{ coupon.expiry_date }}</p>
 
-            <a href="/dashboard" class="primary-btn">
-                My Profile
-            </a>
+        <p><strong>Uploaded by:</strong> {{ coupon.uploader_name }}</p>
 
-            <a href="/" class="secondary-btn">
-                Explore More Coupons
-            </a>
+        {% if already_claimed %}
 
-        </div>
+            <h3>Your Coupon Code</h3>
 
-    </section>
+            <div class="coupon-code" id="couponCode">
+                {{ coupon.coupon_code }}
+            </div>
+
+            <button
+                type="button"
+                onclick="copyCouponCode()"
+            >
+                Copy Coupon Code
+            </button>
+
+            <p>You have already claimed this coupon.</p>
+
+        {% else %}
+
+            <p>Claim this coupon to reveal its code.</p>
+
+            <form method="POST">
+                <button type="submit">Claim Now</button>
+            </form>
+
+        {% endif %}
+
+        <br><br>
+
+        <a href="/">Explore More Coupons</a>
+
+    </div>
+
+    <script>
+        function copyCouponCode() {
+
+            const code =
+                document.getElementById("couponCode").innerText.trim();
+
+            navigator.clipboard.writeText(code)
+                .then(function() {
+                    alert("Coupon code copied!");
+                })
+                .catch(function() {
+                    alert("Unable to copy. Please copy it manually.");
+                });
+        }
+    </script>
 
 </body>
 </html>

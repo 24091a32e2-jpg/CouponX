@@ -1,393 +1,203 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CouponX - Discover Coupons</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 
-    <title>CouponX</title>
+    <style>
+        .coupon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
 
-    <link rel="stylesheet"
-    href="{{ url_for('static', filename='style.css') }}">
+        .coupon-card {
+            background: white;
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .coupon-card h3 { color: #5b4bff; }
+
+        .coupon-card p { margin: 10px 0; }
+
+        .coupon-action {
+            display: inline-block;
+            background: #5b4bff;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            margin-top: 10px;
+        }
+
+        .search-box {
+            padding: 12px;
+            width: 80%;
+            max-width: 450px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            margin: 15px;
+        }
+
+        .message {
+            padding: 12px;
+            margin: 10px auto;
+            max-width: 700px;
+            border-radius: 7px;
+            background: #eee;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 30px;
+        }
+    </style>
 </head>
 
 <body>
 
-    <!-- Navigation -->
     <nav class="navbar">
-
         <div class="logo">CouponX</div>
 
         <div class="nav-links">
-
             <a href="/">Home</a>
             <a href="#coupons">Coupons</a>
             <a href="#how-it-works">How It Works</a>
 
             {% if session.get('user_id') %}
-
                 <a href="/dashboard">My Profile</a>
+                <a href="/upload">Upload Coupon</a>
                 <a href="/logout">Logout</a>
+            {% else %}
+                <a href="/login">Login</a>
+                <a href="/register">Sign Up</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="hero-section">
+        <h1>Discover. Share. Save.</h1>
+        <p>Find amazing coupons and share your unused deals with others.</p>
+
+        {% if session.get('user_id') %}
+            <a href="/upload" class="primary-btn">Upload Coupon</a>
+        {% else %}
+            <a href="/register" class="primary-btn">Get Started</a>
+        {% endif %}
+
+        <a href="#coupons" class="secondary-btn">Explore Coupons</a>
+    </section>
+
+    <section id="coupons">
+        <h2 style="text-align:center;">Explore Available Coupons</h2>
+
+        <div style="text-align:center;">
+            <input
+                type="text"
+                id="searchInput"
+                class="search-box"
+                placeholder="Search coupons or brands..."
+                onkeyup="searchCoupons()"
+            >
+        </div>
+
+        <div class="coupon-grid" id="couponGrid">
+
+            {% for coupon in coupons %}
+
+                <div class="coupon-card">
+
+                    <h3>{{ coupon.title }}</h3>
+
+                    <p><strong>Brand:</strong> {{ coupon.brand }}</p>
+
+                    <p><strong>Category:</strong> {{ coupon.category }}</p>
+
+                    <p>{{ coupon.description }}</p>
+
+                    <p>
+                        <strong>Expires:</strong>
+                        {{ coupon.expiry_date }}
+                    </p>
+
+                    <p>
+                        <strong>Shared by:</strong>
+                        {{ coupon.uploader_name }}
+                    </p>
+
+                    {% if session.get('user_id') %}
+                        <a
+                            href="{{ url_for('claim_coupon', coupon_id=coupon.id) }}"
+                            class="coupon-action"
+                        >
+                            Claim Coupon
+                        </a>
+                    {% else %}
+                        <a href="/login" class="coupon-action">
+                            Login to Claim
+                        </a>
+                    {% endif %}
+
+                </div>
 
             {% else %}
 
-                <a href="/login">Login</a>
-                <a href="/register" class="signup-btn">Sign Up</a>
-
-            {% endif %}
-
-        </div>
-
-    </nav>
-
-
-    <!-- Hero -->
-    <section class="hero">
-
-        <div class="hero-content">
-
-            <h1>
-                Turn Your Unused Coupons
-                <span>Into Rewards.</span>
-            </h1>
-
-            <p>
-                Upload unused coupons, earn coins,
-                and exchange them for coupons you actually need.
-            </p>
-
-            <div class="hero-buttons">
-
-                {% if session.get('user_id') %}
-
-                    <a href="/upload" class="primary-btn">
-                        Upload a Coupon
-                    </a>
-
-                {% else %}
-
-                    <a href="/login" class="primary-btn">
-                        Upload a Coupon
-                    </a>
-
-                {% endif %}
-
-                <a href="#coupons" class="secondary-btn">
-                    Explore Coupons
-                </a>
-
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <!-- Search -->
-    <section class="search-section">
-
-        <h2>Find the coupon you need</h2>
-
-        <div class="search-box">
-
-            <input
-                type="text"
-                id="couponSearch"
-                placeholder="Search Amazon, Swiggy, Myntra..."
-            >
-
-            <button type="button" onclick="searchCoupons()">
-                Search
-            </button>
-
-        </div>
-
-        <p id="searchMessage"></p>
-
-    </section>
-
-
-    <!-- Categories -->
-    <section class="categories">
-
-        <h2>Browse Categories</h2>
-
-        <div class="category-container">
-
-            <button class="category-card"
-                    type="button"
-                    onclick="filterCategory('shopping')">
-                <h3>Shopping</h3>
-            </button>
-
-            <button class="category-card"
-                    type="button"
-                    onclick="filterCategory('food')">
-                <h3>Food</h3>
-            </button>
-
-            <button class="category-card"
-                    type="button"
-                    onclick="filterCategory('entertainment')">
-                <h3>Entertainment</h3>
-            </button>
-
-            <button class="category-card"
-                    type="button"
-                    onclick="filterCategory('travel')">
-                <h3>Travel</h3>
-            </button>
-
-            <button class="category-card"
-                    type="button"
-                    onclick="filterCategory('fashion')">
-                <h3>Fashion</h3>
-            </button>
-
-            <button class="category-card"
-                    type="button"
-                    onclick="filterCategory('gaming')">
-                <h3>Gaming</h3>
-            </button>
-
-            <button class="category-card"
-                    type="button"
-                    onclick="showAllCoupons()">
-                <h3>Show All</h3>
-            </button>
-
-        </div>
-
-    </section>
-
-
-    <!-- Coupons -->
-    <section class="coupons" id="coupons">
-
-        <h2>Trending Coupons</h2>
-
-        <div class="coupon-container" id="couponContainer">
-
-            <div class="coupon-card"
-                 data-search="amazon shopping"
-                 data-category="shopping">
-
-                <div class="coupon-icon">🛒</div>
-
-                <h3>Amazon</h3>
-
-                <p>₹500 Coupon</p>
-
-                <div class="coupon-bottom">
-
-                    <strong>400 Coins</strong>
-
-                    <a href="/claim/Amazon" class="claim-btn">
-                        Claim
-                    </a>
-
+                <div class="empty-message">
+                    <h3>No coupons available yet.</h3>
+                    <p>Be the first to share a coupon!</p>
                 </div>
 
-            </div>
-
-
-            <div class="coupon-card"
-                 data-search="swiggy food"
-                 data-category="food">
-
-                <div class="coupon-icon">🍔</div>
-
-                <h3>Swiggy</h3>
-
-                <p>₹200 Coupon</p>
-
-                <div class="coupon-bottom">
-
-                    <strong>150 Coins</strong>
-
-                    <a href="/claim/Swiggy" class="claim-btn">
-                        Claim
-                    </a>
-
-                </div>
-
-            </div>
-
-
-            <div class="coupon-card"
-                 data-search="myntra fashion"
-                 data-category="fashion">
-
-                <div class="coupon-icon">👗</div>
-
-                <h3>Myntra</h3>
-
-                <p>₹1000 Coupon</p>
-
-                <div class="coupon-bottom">
-
-                    <strong>750 Coins</strong>
-
-                    <a href="/claim/Myntra" class="claim-btn">
-                        Claim
-                    </a>
-
-                </div>
-
-            </div>
+            {% endfor %}
 
         </div>
-
     </section>
 
-
-    <!-- How It Works -->
-    <section class="how-it-works" id="how-it-works">
-
+    <section id="how-it-works" style="text-align:center; padding:40px;">
         <h2>How CouponX Works</h2>
 
-        <div class="steps">
-
-            <div class="step">
-                <div class="step-number">1</div>
-                <h3>Upload</h3>
-                <p>Upload your unused coupon.</p>
-            </div>
-
-            <div class="step">
-                <div class="step-number">2</div>
-                <h3>Earn</h3>
-                <p>Receive CouponX coins.</p>
-            </div>
-
-            <div class="step">
-                <div class="step-number">3</div>
-                <h3>Explore</h3>
-                <p>Find coupons you need.</p>
-            </div>
-
-            <div class="step">
-                <div class="step-number">4</div>
-                <h3>Claim</h3>
-                <p>Use your coins to claim them.</p>
-            </div>
-
-        </div>
-
+        <p>1. Register or log in to your account.</p>
+        <p>2. Upload your unused coupons.</p>
+        <p>3. Explore and claim coupons shared by others.</p>
+        <p>4. Earn coins whenever someone claims your coupon.</p>
     </section>
-
-
-    <!-- Footer -->
-    <footer>
-
-        <h2>CouponX</h2>
-
-        <p>
-            Exchange unused coupons. Save money. Earn rewards.
-        </p>
-
-        <p>© 2026 CouponX. All rights reserved.</p>
-
+<!-- Copyright Footer -->
+    <footer class="footer">
+         <p>&copy; 2026 CouponX. All Rights Reserved.</p>
+         <p>Discover. Share. Save.</p>
     </footer>
-
-
-    <!-- Search and Category Functions -->
     <script>
-
         function searchCoupons() {
 
-            const searchInput =
-                document.getElementById("couponSearch")
-                .value.toLowerCase().trim();
+            const searchValue =
+                document.getElementById("searchInput")
+                .value.toLowerCase();
 
-            const coupons =
+            const cards =
                 document.querySelectorAll(".coupon-card");
 
-            let found = 0;
+            cards.forEach(function(card) {
 
-            coupons.forEach(function(coupon) {
+                const content = card.innerText.toLowerCase();
 
-                const searchData =
-                    coupon.getAttribute("data-search");
-
-                if (searchData.includes(searchInput)) {
-
-                    coupon.style.display = "";
-                    found++;
-
+                if (content.includes(searchValue)) {
+                    card.style.display = "block";
                 } else {
-
-                    coupon.style.display = "none";
-
+                    card.style.display = "none";
                 }
 
             });
-
-            document.getElementById("searchMessage").textContent =
-                found + " coupon(s) found.";
-
         }
-
-
-        function filterCategory(category) {
-
-            const coupons =
-                document.querySelectorAll(".coupon-card");
-
-            let found = 0;
-
-            coupons.forEach(function(coupon) {
-
-                if (coupon.dataset.category === category) {
-
-                    coupon.style.display = "";
-                    found++;
-
-                } else {
-
-                    coupon.style.display = "none";
-
-                }
-
-            });
-
-            document.getElementById("searchMessage").textContent =
-                found + " coupon(s) found.";
-
-            document.getElementById("coupons")
-                .scrollIntoView({ behavior: "smooth" });
-
-        }
-
-
-        function showAllCoupons() {
-
-            const coupons =
-                document.querySelectorAll(".coupon-card");
-
-            coupons.forEach(function(coupon) {
-                coupon.style.display = "";
-            });
-
-            document.getElementById("couponSearch").value = "";
-            document.getElementById("searchMessage").textContent = "";
-
-            document.getElementById("coupons")
-                .scrollIntoView({ behavior: "smooth" });
-
-        }
-
-
-        document.getElementById("couponSearch")
-            .addEventListener("keydown", function(event) {
-
-                if (event.key === "Enter") {
-                    searchCoupons();
-                }
-
-            });
-
     </script>
 
 </body>

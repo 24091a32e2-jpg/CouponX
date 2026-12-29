@@ -1,86 +1,97 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>My Profile - CouponX</title>
-
-    <link rel="stylesheet"
-    href="{{ url_for('static', filename='style.css') }}">
+    <title>My Dashboard | CouponX</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-
 <body>
 
+    <!-- Navigation Bar -->
     <nav class="navbar">
+        <div class="logo">CouponX</div>
 
-        <div class="logo">
-            CouponX
-        </div>
-
-        <div class="nav-links">
-            <a href="/">Home</a>
-            <a href="/dashboard">My Profile</a>
-            <a href="/logout">Logout</a>
-        </div>
-
+        <ul class="nav-links">
+            <li><a href="{{ url_for('home') }}">Home</a></li>
+            <li><a href="{{ url_for('upload_coupon') }}">Upload Coupon</a></li>
+            <li><a href="{{ url_for('logout') }}">Logout</a></li>
+        </ul>
     </nav>
 
+    <!-- Dashboard Header -->
+    <section class="dashboard-container">
 
-    <section class="profile-section">
+        <div class="dashboard-header">
+            <h1>My Dashboard</h1>
+            <p>Welcome back, {{ user.name }}!</p>
+        </div>
 
-        <div class="profile-card">
+        <!-- Profile Details -->
+        <div class="dashboard-card">
+            <h2>My Profile</h2>
 
-            <h1>Welcome, {{ user.name }}!</h1>
+            <p><strong>Name:</strong> {{ user.name }}</p>
+            <p><strong>Email:</strong> {{ user.email }}</p>
+            <p><strong>Phone:</strong> {{ user.phone }}</p>
+            <p><strong>My Coins:</strong> {{ user.coins }}</p>
+            <p><strong>Joined On:</strong> {{ user.created_at }}</p>
+        </div>
 
-            <p>Your CouponX Profile</p>
+        <!-- Uploaded Coupons -->
+        <div class="dashboard-card">
+            <h2>My Uploaded Coupons</h2>
 
-            <hr>
+            {% if uploaded_coupons %}
+                <div class="coupon-grid">
+                    {% for coupon in uploaded_coupons %}
+                        <div class="coupon-card">
+                            <h3>{{ coupon.title }}</h3>
+                            <p><strong>Brand:</strong> {{ coupon.brand }}</p>
+                            <p><strong>Coupon Code:</strong> {{ coupon.coupon_code }}</p>
+                            <p><strong>Expiry Date:</strong> {{ coupon.expiry_date }}</p>
+                            <p><strong>Total Claims:</strong> {{ coupon.total_claims }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p>You have not uploaded any coupons yet.</p>
+            {% endif %}
 
-            <div class="profile-details">
-
-                <h3>Personal Information</h3>
-
-                <p>
-                    <strong>Name:</strong>
-                    {{ user.name }}
-                </p>
-
-                <p>
-                    <strong>Email:</strong>
-                    {{ user.email }}
-                </p>
-
-                <p>
-                    <strong>Phone:</strong>
-                    {{ user.phone }}
-                </p>
-
-                <p>
-                    <strong>Available Coins:</strong>
-                    {{ user.coins }}
-                </p>
-
-                <p>
-                    <strong>Account Created:</strong>
-                    {{ user.created_at }}
-                </p>
-
-            </div>
-
-            <a href="/" class="primary-btn">
-                Explore Coupons
+            <a href="{{ url_for('upload_coupon') }}" class="btn">
+                Upload a Coupon
             </a>
+        </div>
 
-            <a href="/logout" class="secondary-btn">
-                Logout
-            </a>
+        <!-- Claimed Coupons -->
+        <div class="dashboard-card">
+            <h2>My Claimed Coupons</h2>
 
+            {% if claimed_coupons %}
+                <div class="coupon-grid">
+                    {% for coupon in claimed_coupons %}
+                        <div class="coupon-card">
+                            <h3>{{ coupon.title }}</h3>
+                            <p><strong>Brand:</strong> {{ coupon.brand }}</p>
+                            <p><strong>Coupon Code:</strong> {{ coupon.coupon_code }}</p>
+                            <p><strong>Uploaded By:</strong> {{ coupon.uploader_name }}</p>
+                            <p><strong>Claimed On:</strong> {{ coupon.claimed_at }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p>You have not claimed any coupons yet.</p>
+            {% endif %}
         </div>
 
     </section>
+
+    <!-- Copyright Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 CouponX. All Rights Reserved.</p>
+        <p>Discover. Share. Save.</p>
+    </footer>
 
 </body>
 </html>
