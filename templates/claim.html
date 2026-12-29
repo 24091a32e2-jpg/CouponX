@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Claim Coupon - CouponX</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <div class="logo">CouponX</div>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/dashboard">My Profile</a>
+            <a href="/logout">Logout</a>
+        </div>
+
+    </nav>
+
+
+    <section class="profile-section">
+
+        <div class="profile-card">
+
+            <h1>Claim Your Coupon</h1>
+
+            <h2>{{ coupon_name }}</h2>
+
+            <p>You are logged in successfully!</p>
+
+            <p>Actual coupon redemption will be available soon.</p>
+
+            <a href="/dashboard" class="primary-btn">
+                My Profile
+            </a>
+
+            <a href="/" class="secondary-btn">
+                Explore More Coupons
+            </a>
+
+        </div>
+
+    </section>
+
+</body>
+</html>

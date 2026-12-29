@@ -1,0 +1,394 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CouponX</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+
+        <div class="logo">CouponX</div>
+
+        <div class="nav-links">
+
+            <a href="/">Home</a>
+            <a href="#coupons">Coupons</a>
+            <a href="#how-it-works">How It Works</a>
+
+            {% if session.get('user_id') %}
+
+                <a href="/dashboard">My Profile</a>
+                <a href="/logout">Logout</a>
+
+            {% else %}
+
+                <a href="/login">Login</a>
+                <a href="/register" class="signup-btn">Sign Up</a>
+
+            {% endif %}
+
+        </div>
+
+    </nav>
+
+
+    <!-- Hero -->
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <h1>
+                Turn Your Unused Coupons
+                <span>Into Rewards.</span>
+            </h1>
+
+            <p>
+                Upload unused coupons, earn coins,
+                and exchange them for coupons you actually need.
+            </p>
+
+            <div class="hero-buttons">
+
+                {% if session.get('user_id') %}
+
+                    <a href="/upload" class="primary-btn">
+                        Upload a Coupon
+                    </a>
+
+                {% else %}
+
+                    <a href="/login" class="primary-btn">
+                        Upload a Coupon
+                    </a>
+
+                {% endif %}
+
+                <a href="#coupons" class="secondary-btn">
+                    Explore Coupons
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Search -->
+    <section class="search-section">
+
+        <h2>Find the coupon you need</h2>
+
+        <div class="search-box">
+
+            <input
+                type="text"
+                id="couponSearch"
+                placeholder="Search Amazon, Swiggy, Myntra..."
+            >
+
+            <button type="button" onclick="searchCoupons()">
+                Search
+            </button>
+
+        </div>
+
+        <p id="searchMessage"></p>
+
+    </section>
+
+
+    <!-- Categories -->
+    <section class="categories">
+
+        <h2>Browse Categories</h2>
+
+        <div class="category-container">
+
+            <button class="category-card"
+                    type="button"
+                    onclick="filterCategory('shopping')">
+                <h3>Shopping</h3>
+            </button>
+
+            <button class="category-card"
+                    type="button"
+                    onclick="filterCategory('food')">
+                <h3>Food</h3>
+            </button>
+
+            <button class="category-card"
+                    type="button"
+                    onclick="filterCategory('entertainment')">
+                <h3>Entertainment</h3>
+            </button>
+
+            <button class="category-card"
+                    type="button"
+                    onclick="filterCategory('travel')">
+                <h3>Travel</h3>
+            </button>
+
+            <button class="category-card"
+                    type="button"
+                    onclick="filterCategory('fashion')">
+                <h3>Fashion</h3>
+            </button>
+
+            <button class="category-card"
+                    type="button"
+                    onclick="filterCategory('gaming')">
+                <h3>Gaming</h3>
+            </button>
+
+            <button class="category-card"
+                    type="button"
+                    onclick="showAllCoupons()">
+                <h3>Show All</h3>
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- Coupons -->
+    <section class="coupons" id="coupons">
+
+        <h2>Trending Coupons</h2>
+
+        <div class="coupon-container" id="couponContainer">
+
+            <div class="coupon-card"
+                 data-search="amazon shopping"
+                 data-category="shopping">
+
+                <div class="coupon-icon">🛒</div>
+
+                <h3>Amazon</h3>
+
+                <p>₹500 Coupon</p>
+
+                <div class="coupon-bottom">
+
+                    <strong>400 Coins</strong>
+
+                    <a href="/claim/Amazon" class="claim-btn">
+                        Claim
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <div class="coupon-card"
+                 data-search="swiggy food"
+                 data-category="food">
+
+                <div class="coupon-icon">🍔</div>
+
+                <h3>Swiggy</h3>
+
+                <p>₹200 Coupon</p>
+
+                <div class="coupon-bottom">
+
+                    <strong>150 Coins</strong>
+
+                    <a href="/claim/Swiggy" class="claim-btn">
+                        Claim
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <div class="coupon-card"
+                 data-search="myntra fashion"
+                 data-category="fashion">
+
+                <div class="coupon-icon">👗</div>
+
+                <h3>Myntra</h3>
+
+                <p>₹1000 Coupon</p>
+
+                <div class="coupon-bottom">
+
+                    <strong>750 Coins</strong>
+
+                    <a href="/claim/Myntra" class="claim-btn">
+                        Claim
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- How It Works -->
+    <section class="how-it-works" id="how-it-works">
+
+        <h2>How CouponX Works</h2>
+
+        <div class="steps">
+
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>Upload</h3>
+                <p>Upload your unused coupon.</p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>Earn</h3>
+                <p>Receive CouponX coins.</p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>Explore</h3>
+                <p>Find coupons you need.</p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">4</div>
+                <h3>Claim</h3>
+                <p>Use your coins to claim them.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Footer -->
+    <footer>
+
+        <h2>CouponX</h2>
+
+        <p>
+            Exchange unused coupons. Save money. Earn rewards.
+        </p>
+
+        <p>© 2026 CouponX. All rights reserved.</p>
+
+    </footer>
+
+
+    <!-- Search and Category Functions -->
+    <script>
+
+        function searchCoupons() {
+
+            const searchInput =
+                document.getElementById("couponSearch")
+                .value.toLowerCase().trim();
+
+            const coupons =
+                document.querySelectorAll(".coupon-card");
+
+            let found = 0;
+
+            coupons.forEach(function(coupon) {
+
+                const searchData =
+                    coupon.getAttribute("data-search");
+
+                if (searchData.includes(searchInput)) {
+
+                    coupon.style.display = "";
+                    found++;
+
+                } else {
+
+                    coupon.style.display = "none";
+
+                }
+
+            });
+
+            document.getElementById("searchMessage").textContent =
+                found + " coupon(s) found.";
+
+        }
+
+
+        function filterCategory(category) {
+
+            const coupons =
+                document.querySelectorAll(".coupon-card");
+
+            let found = 0;
+
+            coupons.forEach(function(coupon) {
+
+                if (coupon.dataset.category === category) {
+
+                    coupon.style.display = "";
+                    found++;
+
+                } else {
+
+                    coupon.style.display = "none";
+
+                }
+
+            });
+
+            document.getElementById("searchMessage").textContent =
+                found + " coupon(s) found.";
+
+            document.getElementById("coupons")
+                .scrollIntoView({ behavior: "smooth" });
+
+        }
+
+
+        function showAllCoupons() {
+
+            const coupons =
+                document.querySelectorAll(".coupon-card");
+
+            coupons.forEach(function(coupon) {
+                coupon.style.display = "";
+            });
+
+            document.getElementById("couponSearch").value = "";
+            document.getElementById("searchMessage").textContent = "";
+
+            document.getElementById("coupons")
+                .scrollIntoView({ behavior: "smooth" });
+
+        }
+
+
+        document.getElementById("couponSearch")
+            .addEventListener("keydown", function(event) {
+
+                if (event.key === "Enter") {
+                    searchCoupons();
+                }
+
+            });
+
+    </script>
+
+</body>
+</html>

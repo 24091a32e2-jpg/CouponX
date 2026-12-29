@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile - CouponX</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <div class="logo">
+            CouponX
+        </div>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/dashboard">My Profile</a>
+            <a href="/logout">Logout</a>
+        </div>
+
+    </nav>
+
+
+    <section class="profile-section">
+
+        <div class="profile-card">
+
+            <h1>Welcome, {{ user.name }}!</h1>
+
+            <p>Your CouponX Profile</p>
+
+            <hr>
+
+            <div class="profile-details">
+
+                <h3>Personal Information</h3>
+
+                <p>
+                    <strong>Name:</strong>
+                    {{ user.name }}
+                </p>
+
+                <p>
+                    <strong>Email:</strong>
+                    {{ user.email }}
+                </p>
+
+                <p>
+                    <strong>Phone:</strong>
+                    {{ user.phone }}
+                </p>
+
+                <p>
+                    <strong>Available Coins:</strong>
+                    {{ user.coins }}
+                </p>
+
+                <p>
+                    <strong>Account Created:</strong>
+                    {{ user.created_at }}
+                </p>
+
+            </div>
+
+            <a href="/" class="primary-btn">
+                Explore Coupons
+            </a>
+
+            <a href="/logout" class="secondary-btn">
+                Logout
+            </a>
+
+        </div>
+
+    </section>
+
+</body>
+</html>
